@@ -1,6 +1,6 @@
 /* MY Tracker service worker — makes the app open instantly and work offline.
    Your financial data is NOT stored here; it lives in the app's on-device database. */
-const CACHE = 'my-tracker-v4.9.1';
+const CACHE = 'my-tracker-v5.2.0';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
