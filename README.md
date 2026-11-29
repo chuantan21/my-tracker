@@ -1,4 +1,4 @@
-# MY Tracker v5.2.0
+# MY Tracker v5.2.1
 
 A private, offline-first personal finance tracker for life between **Singapore 🇸🇬 and Malaysia 🇲🇾**. It's one HTML file that installs on iPhone, iPad and Android like a native app. All your data stays on your device.
 
@@ -46,7 +46,7 @@ A private, offline-first personal finance tracker for life between **Singapore �
 
 1. **Before updating, open your current app → Settings → Back up (full)** (called *Export JSON* in the very first version). This keeps a safety copy of your data.
 2. In your repository, choose **Add file → Upload files**. Upload the 6 app files (`index.html`, `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `README.md`). Then click **Commit changes**. Never upload a setup file or a backup.
-3. Wait 1–3 minutes, then open the app **from the same Home Screen icon as before**. You'll see *Updated to v5.2.0 ✓* and **Settings** shows the new version at the bottom (e.g. *MY Tracker v5.2.0*); if it still shows the old one, close the app fully and open it again. Your old records, budgets, name and savings goal **move across automatically**. You'll see a "Moved N transactions…" message.
+3. Wait 1–3 minutes, then open the app **from the same Home Screen icon as before**. You'll see *Updated to v5.2.1 ✓* and **Settings** shows the new version at the bottom (e.g. *MY Tracker v5.2.1*); if it still shows the old one, close the app fully and open it again. Your old records, budgets, name and savings goal **move across automatically**. You'll see a "Moved N transactions…" message.
    - Old entries marked 🔁 "recurring" become *paused* recurring items under **Plan → Recurring**. Switch on the ones you want, and they'll post automatically from then on.
 4. Optional: go to **Settings → Back up (full)** and save the new-format backup to iCloud Drive.
 
@@ -85,6 +85,10 @@ To use it, save it to iCloud Drive. Then open the app and go to **Settings → R
 - **Chrome / Edge / Safari on a computer:** any version from 2023 onwards.
 
 ## Changelog
+
+**v5.2.1** (iPhone fix)
+- **Date fields fit on iPhone:** in the loan form, *As at*, *Loan ends* and *Lock-in until* spilled over the next field or past the screen edge on iPhone. They now stay in their boxes (same fix for every date field); "Original amount" is now labelled *Borrowed* so the two fields line up.
+- **Islamic home financing tip:** enter the **effective profit rate** (e.g. SBR + 0.85%), not the ceiling profit rate — the ceiling rate and the bank's "sale price" are only the contract's maximum.
 
 **v5.2.0** (full check-up · claims · budget roll-over · more repeats)
 - **Every number checked, every feature linked (自洽):** a separate calculator now re-works every total from your entries and compares it with each screen — Home, History (every day), Insights (every category and calendar day), budgets, both credit cards (every statement), every account, net worth, the emergency fund and the Excel sheets. Adding, editing and deleting an entry moves every screen by exactly that amount. Tested with 20 years of data (33,000 entries: opens in about half a second) and with dates up to 2040, including leap days.

@@ -2,7 +2,7 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-tgBRKIAseB0yeF+9zAsb4Q4iQB3T8XPqvO3tw9Za0RM=' 'sha256-j8y+J6Uxb1ejRG6Gj4lTn9XfCdF0mQQkRxjubEcUEuA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.coinbase.com https://open.er-api.com https://api.frankfurter.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-tgBRKIAseB0yeF+9zAsb4Q4iQB3T8XPqvO3tw9Za0RM=' 'sha256-IbcIQkl6QkM8cI3JEGiRuJbnMdup8RfTGk+jOzwV/2I='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.coinbase.com https://open.er-api.com https://api.frankfurter.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -502,12 +502,12 @@ button.srow:active,.srow.tap:active{background:var(--press)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html.sheet-on .app{transform:none;filter:none}.toast-ic .c,.toast-ic .k{stroke-dashoffset:0}}
 /* ── profile · tax · loans ── */
 .opt small{display:block;font-size:calc(13px*var(--ts,1));font-weight:400;color:var(--ink3);margin-top:2px;white-space:normal;line-height:1.35;letter-spacing:-.08px}
-.opt.on small{color:var(--acc-ink);opacity:.85}
+.opt.on small{color:var(--acc-ink);opacity:.92}            /* ≥ 4.5:1 on the selected tint (was .85 → 4.48) */
 .opt-row.col{flex-direction:column}
 .opt-row.col .opt{text-align:left;padding:12px 14px;white-space:normal}
 .fhint{font-size:calc(13px*var(--ts,1));color:var(--ink3);margin:7px 4px 0;line-height:1.45;letter-spacing:-.08px}
 .frow.pair{display:flex;gap:10px}
-.frow.pair>div{flex:1;min-width:0}
+.frow.pair>div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end}   /* fields line up even when one label wraps */
 .tog-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .tog-row>div:first-child{flex:1;min-width:0}
 .tog-row .t1,.tog-row .t2{white-space:normal;overflow:visible}
@@ -529,6 +529,12 @@ details.adv[open] summary{padding-bottom:0}
 .badge.warn-b{background:var(--warn-soft);color:var(--warn)}
 .ico.done{background:var(--pos-soft);color:var(--pos);font-weight:800}
 input[type="month"].inp,input[type="date"].inp{min-height:44px}
+/* v5.2.1: iPhone gives date/month fields a built-in minimum width, so in a half-width column they spilled over the
+   next field (loan form: "As at", "Loan ends", "Lock-in until"). Plain appearance + min-width 0 keeps them in their box;
+   tapping still opens the iPhone date picker. */
+input[type="month"].inp,input[type="date"].inp{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;text-align:left;line-height:22px}
+input[type="month"].inp::-webkit-date-and-time-value,input[type="date"].inp::-webkit-date-and-time-value{text-align:left;margin:0;min-height:22px}
+input[type="month"].inp::-webkit-calendar-picker-indicator,input[type="date"].inp::-webkit-calendar-picker-indicator{margin-left:auto}
 .opt-row.g3 .opt{flex:1 1 calc(33.33% - 6px)}
 .opt-row.amts .opt{flex:1 1 auto}            /* amounts: wrap onto a second line at large text sizes instead of “S$…” */
 .opt-row.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
@@ -824,7 +830,7 @@ input[type="month"].inp,input[type="date"].inp{min-height:44px}
    Single-file, offline-first. Data lives on this device only
    (IndexedDB, with localStorage fallback).
    ═════════════════════════════════════════════════════════════ */
-const APP_VER = '5.2.0';
+const APP_VER = '5.2.1';
 /* data format: bump DATA_VER when stored data changes shape and add a step to MIGRATE (old → new, in order).
    Data saved by a newer version is never written by an older one (see init). */
 const DATA_VER = 2;
@@ -835,7 +841,7 @@ try {
   window.addEventListener('error', e => keep(e.message || (e.error && e.error.message)));
   window.addEventListener('unhandledrejection', e => keep('promise: ' + ((e.reason && e.reason.message) || e.reason)));
 } catch(e) {}
-const WHATS_NEW = {'5.2.0':'claims you get back, budget roll-over, every 2 weeks / 3 months / 6 months repeats, price-rise alerts, and a full maths check'};
+const WHATS_NEW = {'5.2.1':'claims, budget roll-over, more repeat options, price-rise alerts, a full maths check — and date fields that fit on iPhone', '5.2.0':'claims you get back, budget roll-over, every 2 weeks / 3 months / 6 months repeats, price-rise alerts, and a full maths check'};
 const MIGRATE = {
   2: s => s,                        /* v5.2: claims, budget roll-over, more repeats — all optional fields, nothing to convert */
 };
@@ -4776,7 +4782,7 @@ async function delRec(){
 /* tiny form kit: inputs carry data-f (kept in G.form), choices use data-act="f-set" */
 function fIn(f, o){
   o = o || {}; const v = G.form[f];
-  return `<input class="inp${o.num ? ' num' : ''}" data-f="${f}"${o.type ? ` type="${o.type}"` : ''} inputmode="${o.mode || (o.num ? 'decimal' : 'text')}" value="${esc(v ?? '')}" placeholder="${esc(o.ph || '')}"${o.max ? ` maxlength="${o.max}"` : ''} style="${o.style || ''}" aria-label="${esc(o.label || '')}" autocomplete="off">`;
+  return `<input class="inp${o.num ? ' num' : ''}" data-f="${f}"${o.type ? ` type="${o.type}"` : ''} inputmode="${o.mode || (o.num ? 'decimal' : 'text')}" value="${esc(v ?? '')}" placeholder="${esc(o.ph || '')}"${o.max ? ` maxlength="${o.max}"` : ''} style="${o.style || ''}"${o.label ? ` aria-label="${esc(o.label)}"` : ''} autocomplete="off">`;
 }
 function fOpt(f, opts, o){
   o = o || {}; const cur = String(G.form[f]);
@@ -5006,31 +5012,31 @@ function renderDebtSheet(){
       h += fRow('Interest rate type', fOpt('rt', [['fixed', 'Fixed rate<small>The same rate for the whole loan</small>'], ['float', 'Floating<small>Base rate (e.g. SBR) + your agreed spread — moves with Bank Negara’s OPR</small>'], ['fixfloat', 'Fixed first, then floating<small>A fixed rate for the first years, then base rate + spread</small>']], {col:true}));
       if (F_.rt === 'fixed') h += fPair(fLbl('Interest rate % p.a.') + fIn('rate', {num:true, ph:'e.g. 4.10'}), fLbl('Payment day') + fIn('day', {num:true, mode:'numeric', ph:'1'}));
       else {
-        if (F_.rt === 'fixfloat') h += fPair(fLbl('Fixed rate % p.a.') + fIn('fixRate', {num:true, ph:'e.g. 3.80'}), fLbl('Fixed until') + fIn('fixEnd', {type:'month', ph:'YYYY-MM'}));
+        if (F_.rt === 'fixfloat') h += fPair(fLbl('Fixed rate % p.a.') + fIn('fixRate', {num:true, ph:'e.g. 3.80'}), fLbl('Fixed until') + fIn('fixEnd', {type:'month', ph:'YYYY-MM', label:'Fixed until'}));
         h += fPair(fLbl('Base rate name') + fIn('baseName', {ph:'SBR', max:16}), fLbl('Base rate % now') + fIn('base', {num:true, ph:'2.75'}));
         h += fPair(fLbl('Your spread %') + fIn('spread', {num:true, ph:'e.g. 1.40'}), fLbl('Payment day') + fIn('day', {num:true, mode:'numeric', ph:'1'}),
           'Your rate = base rate + spread. The spread is fixed in your loan agreement; the base rate floats with Bank Negara’s OPR (e.g. Maybank’s SBR was 2.75% from Jul 2025) — your statement shows today’s figure. <span id="db-rate"></span>');
       }
     } else h += fPair(fLbl('Interest % a year') + fIn('rate', {num:true, ph:'e.g. 1.5'}), fLbl('Payment day') + fIn('day', {num:true, mode:'numeric', ph:'1'}), 'Use 0 if it’s interest-free.');
     if (!fam && F_.kind === 'home') h += fRow('Loan package', fOpt('pkg', [['term', 'Basic term<small>Extra payments usually just prepay instalments</small>'], ['semi', 'Semi-flexi<small>Extra cuts interest · withdraw on request</small>'], ['flexi', 'Full flexi<small>Extra cuts interest · take it back any time</small>']], {col:true}));
-    h += fPair(fLbl(`${fam ? 'Still owed' : 'Balance now'} (${sym})`) + fIn('bal', {num:true, ph:fam ? 'e.g. 40,000' : 'from your statement'}), fLbl('As at') + fIn('balAt', {type:'date'}),
+    h += fPair(fLbl(`${fam ? 'Still owed' : 'Balance now'} (${sym})`) + fIn('bal', {num:true, ph:fam ? 'e.g. 40,000' : 'from your statement'}), fLbl('As at') + fIn('balAt', {type:'date', label:'Balance as at'}),
       fam ? 'What you still owe today.' : 'From your latest statement or banking app — ideally the balance just after an instalment, with that date as “As at”. Interest since the last instalment is added automatically.');
     h += fRow(`Monthly ${fam ? 'repayment' : 'instalment'} (${sym})`, fIn('pay', {num:true, ph:fam ? 'e.g. 800' : 'e.g. 2,350'}), `Not sure? Years left: <input class="inp num mini" data-f="yrsLeft" inputmode="decimal" value="${esc(F_.yrsLeft)}" placeholder="${fam ? '5' : '25'}" aria-label="Years left"> <span id="db-calc"></span>`);
-    h += fPair(fLbl('Loan ends · optional') + fIn('endYM', {type:'month', ph:'YYYY-MM'}), fLbl(`Original amount (${sym}) · optional`) + fIn('amount', {num:true, ph:'for % paid'}));
+    h += fPair(fLbl('Loan ends · optional') + fIn('endYM', {type:'month', ph:'YYYY-MM', label:'Loan ends'}), fLbl(`Borrowed (${sym}) · optional`) + fIn('amount', {num:true, ph:'for % paid', label:'Original amount borrowed'}));
     if (!fam && F_.rt !== 'fixed') h += fRow('When the rate changes, your bank…', fOpt('adj', [['pay', 'Changes the instalment<small>Your end date stays the same</small>'], ['term', 'Keeps the instalment<small>The loan ends earlier or later instead</small>']], {col:true}), F_.adj === 'pay' && !F_.endYM ? 'Add the month the loan ends so the app can work out new instalments.' : '');
     if (!fam) {
-      h += fRow('Lock-in until · optional', fIn('lockEnd', {type:'month', ph:'YYYY-MM'}));
+      h += fRow('Lock-in until · optional', fIn('lockEnd', {type:'month', ph:'YYYY-MM', label:'Lock-in until'}));
       if (F_.lockEnd) h += fRow('Penalty if fully settled during lock-in (% of loan)', fIn('pen', {num:true, ph:'e.g. 3'}));
       h += `<details class="adv"><summary>Advanced</summary>` + fRow('Interest calculated on', fOpt('rest', [['daily', 'Daily rest<small>Most Malaysian loans</small>'], ['monthly', 'Monthly rest']], {col:true}))
         + (F_.pkg === 'term' ? fRow('Extra payments on this loan', fOpt('xp', [['advance', 'Prepay instalments<small>Typical Malaysian basic term loan</small>'], ['reduce', 'Reduce the balance<small>Typical Singapore loan</small>']], {col:true})) : '') + `</details>`;
     }
   } else {
     h += fPair(fLbl(`Loan amount (${sym})`) + fIn('amount', {num:true, ph:'e.g. 50,000'}), fLbl('Flat rate % p.a.') + fIn('rate', {num:true, ph:'e.g. 6.5'}));
-    h += fPair(fLbl('Tenure (years)') + fIn('years', {num:true, ph:'e.g. 5'}), fLbl('First instalment') + fIn('start', {type:'month', ph:'YYYY-MM'}));
+    h += fPair(fLbl('Tenure (years)') + fIn('years', {num:true, ph:'e.g. 5'}), fLbl('First instalment') + fIn('start', {type:'month', ph:'YYYY-MM', label:'First instalment'}));
     h += fRow('Payment day', fIn('day', {num:true, mode:'numeric', ph:'1'}));
     h += fRow('If you settle early', fOpt('rebate', [['78', 'Rule of 78<small>Most older flat-rate loans</small>'], ['reducing', 'Reducing balance<small>Some banks</small>'], ['none', 'No rebate']], {col:true}),
       'Malaysian car loans signed under the 2026 hire-purchase rules charge interest on the reducing balance — add those as “Reducing balance”.');
-    h += fPair(fLbl('Settlement fee % · optional') + fIn('fee', {num:true, ph:'0'}), fLbl('Lock-in until · optional') + fIn('lockEnd', {type:'month', ph:'YYYY-MM'}));
+    h += fPair(fLbl('Settlement fee % · optional') + fIn('fee', {num:true, ph:'0'}), fLbl('Lock-in until · optional') + fIn('lockEnd', {type:'month', ph:'YYYY-MM', label:'Lock-in until'}));
     if (F_.lockEnd) h += fRow('Penalty if settled during lock-in (% of loan)', fIn('pen', {num:true, ph:'e.g. 3'}));
   }
   h += fRow('Paid from', fOpt('src', [['cash', '🏦 Bank / cash'], ['epf', 'EPF'], ['cpf', 'CPF']]));
@@ -5262,7 +5268,7 @@ function withRateEvent(d, ev){
 function renderRateSheet(){
   const {d} = rateTemp(), fixed = d.rt === 'fixed';
   let h = `<div class="sh-sub">${fixed ? 'Enter the new rate from your bank’s letter.' : `Your rate = ${esc(d.baseName)} + ${pctTxt(d.spread)} spread${d.rt === 'fixfloat' ? ` (after the fixed period ends ${ymLbl(d.fixEnd)})` : ''}. ${esc(d.baseName)} follows Bank Negara’s OPR — when your bank changes it, enter the new ${esc(d.baseName)} here.`}</div>`;
-  h += fPair(fLbl(fixed ? 'New rate % p.a.' : `New ${esc(d.baseName)} %`) + fIn('val', {num:true, ph:'e.g. 3.00'}), fLbl('Effective from') + fIn('d', {type:'date'}));
+  h += fPair(fLbl(fixed ? 'New rate % p.a.' : `New ${esc(d.baseName)} %`) + fIn('val', {num:true, ph:'e.g. 3.00'}), fLbl('Effective from') + fIn('d', {type:'date', label:'Effective from'}));
   h += fRow(`New instalment (${curInfo(d.cur).sym}) · optional`, fIn('p', {num:true, ph:'from the bank’s letter'}),
     d.adj === 'pay' && d.endYM ? 'Leave it empty and the app works it out so the loan still ends on time.' : 'Leave it empty to keep your instalment the same (the end date moves instead).');
   h += `<div class="note acc" id="rt-live" style="margin-top:14px;line-height:1.6"></div><button type="button" class="btn" data-act="rate-save">Save rate change</button>`;
